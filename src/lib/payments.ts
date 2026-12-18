@@ -25,6 +25,25 @@ export function verifySignature(orderId: string, paymentId: string, signature: s
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+/** Second, independent check: asks Razorpay's API whether this payment really belongs to the order,
+ *  for the right amount, and has gone through. Captures it if it is only authorised.
+ *  Works even where the key secret lives outside the app (e.g. injected by an outbound proxy). */
+export async function confirmPaymentWithGateway(gatewayOrderId: string, paymentId: string, amountRupees: number): Promise<boolean> {
+  if (!razorpayEnabled || !/^pay_[A-Za-z0-9]+$/.test(paymentId)) return false;
+  try {
+    const p = await rzp().payments.fetch(paymentId);
+    if (p.order_id !== gatewayOrderId || Number(p.amount) !== amountRupees * 100 || p.currency !== "INR") return false;
+    if (p.status === "authorized") {
+      await rzp().payments.capture(paymentId, amountRupees * 100, "INR");
+      return true;
+    }
+    return p.status === "captured";
+  } catch (e) {
+    console.error("Payment lookup failed", e);
+    return false;
+  }
+}
+
 export async function refundPayment(paymentId: string | null, amountRupees: number) {
   if (!razorpayEnabled || !paymentId || paymentId.startsWith("demo_")) return { ok: true, demo: true };
   try {

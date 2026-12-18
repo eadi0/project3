@@ -26,7 +26,7 @@ The store opens with **58 sample products in 9 categories**, plus reviews, Q&A, 
 - Passwords hashed with **bcrypt** (cost 12). Password-reset tokens are stored only as SHA-256 hashes and expire after 1 hour.
 - All input is validated **on the server with Zod**. The server recalculates prices, stock, coupons and delivery charges from the database, so prices sent by the client are ignored.
 - Admin routes are protected twice: by **middleware**, and by a **database role check** in the admin layout, server actions and API routes.
-- **No card data touches our server.** Card, UPI and bank details are entered in Razorpay's hosted checkout. Payments are verified with an HMAC signature check.
+- **No card data touches our server.** Card, UPI and bank details are entered in Razorpay's hosted checkout. Payments are verified with Razorpay's HMAC signature, or by looking the payment up through Razorpay's API (matching order, amount and status).
 - Stock is reserved atomically to prevent overselling. Uploads are checked by MIME type, magic bytes and size. Simple rate limits apply to sign-in, sign-up, password reset, orders, questions and uploads. Security headers are set in `next.config.mjs`.
 
 ---
@@ -146,6 +146,7 @@ npm run db:reset
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | optional | Razorpay **test** keys (`rzp_test_…`). Without them, a demo payment simulator is used |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | optional | Same key ID, exposed to the browser |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `EMAIL_FROM` | optional | Sends real emails (order confirmations, status updates, password resets). Without them, emails are logged to the console |
+| `RESEND_API_KEY` | optional | Sends email through Resend's HTTPS API instead of SMTP (useful where SMTP ports are blocked). Takes priority over SMTP |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_UPLOAD_PRESET` | optional | Image uploads to Cloudinary (unsigned preset). **Needed on Vercel**, because its filesystem is read-only |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | optional | Admin account created by the seed |
 

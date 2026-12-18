@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth";
-import { razorpayEnabled, verifySignature } from "@/lib/payments";
+import { confirmPaymentWithGateway, razorpayEnabled, verifySignature } from "@/lib/payments";
 import { confirmOrder } from "@/lib/checkout";
 
 export async function POST(req: NextRequest) {
@@ -19,9 +19,11 @@ export async function POST(req: NextRequest) {
   }
 
   if (razorpayEnabled) {
+    const sameOrder = b.razorpay_order_id === order.razorpayOrderId;
     const ok =
-      b.razorpay_order_id === order.razorpayOrderId &&
-      verifySignature(String(b.razorpay_order_id), String(b.razorpay_payment_id), String(b.razorpay_signature));
+      sameOrder &&
+      (verifySignature(String(b.razorpay_order_id), String(b.razorpay_payment_id), String(b.razorpay_signature)) ||
+        (await confirmPaymentWithGateway(order.razorpayOrderId!, String(b.razorpay_payment_id), order.total)));
     if (!ok) {
       await prisma.order.update({ where: { id: order.id }, data: { paymentStatus: "FAILED" } });
       return NextResponse.json({ error: "Payment verification failed. If money was deducted it will be refunded automatically." }, { status: 400 });

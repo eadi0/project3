@@ -12,8 +12,24 @@ const transporter = smtpConfigured
     })
   : null;
 
+const resendConfigured = Boolean(process.env.RESEND_API_KEY);
+
 export async function sendEmail(to: string, subject: string, html: string) {
   const from = process.env.EMAIL_FROM || `${STORE_NAME} <no-reply@dukan.example>`;
+  if (resendConfigured) {
+    // Resend's HTTPS API — an alternative to SMTP that works on hosts where SMTP ports are blocked.
+    try {
+      const r = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ from, to: [to], subject, html }),
+      });
+      if (!r.ok) console.error("Resend email failed:", r.status, await r.text());
+    } catch (e) {
+      console.error("Resend email failed:", e);
+    }
+    return;
+  }
   if (!transporter) {
     console.log(`\n📧 [email not sent — SMTP not configured]\nTo: ${to}\nSubject: ${subject}\n${html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 600)}\n`);
     return;
