@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-page text-gray-900 antialiased; }
+  :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-1; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-primary { @apply btn bg-accent text-gray-900 shadow-sm hover:bg-accent-dark; }
+  .btn-yellow { @apply btn bg-[#FFD814] text-gray-900 shadow-sm hover:bg-[#F7CA00]; }
+  .btn-secondary { @apply btn border border-gray-300 bg-white text-gray-900 shadow-sm hover:bg-gray-50; }
+  .btn-dark { @apply btn bg-navy text-white hover:bg-navy-light; }
+  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+  .input { @apply w-full rounded-md border border-gray-400 bg-white px-3 py-2 text-sm shadow-inner outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30; }
+  .label { @apply mb-1 block text-sm font-semibold text-gray-800; }
+  .card { @apply rounded-lg bg-white p-4 shadow-sm; }
+  .link { @apply text-link hover:text-deal hover:underline; }
+  .scroll-row { @apply flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-2; scrollbar-width: thin; }
+  .scroll-row > * { @apply snap-start; }
+}
+
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* Dual-thumb price slider */
+.range-thumb::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; height: 18px; width: 18px; border-radius: 9999px; background: #fff; border: 2px solid #007185; cursor: pointer; }
+.range-thumb::-moz-range-thumb { pointer-events: auto; height: 16px; width: 16px; border-radius: 9999px; background: #fff; border: 2px solid #007185; cursor: pointer; }
