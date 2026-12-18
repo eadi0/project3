@@ -148,7 +148,8 @@ npm run db:reset
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `EMAIL_FROM` | optional | Sends real emails (order confirmations, status updates, password resets). Without them, emails are logged to the console |
 | `RESEND_API_KEY` | optional | Sends email through Resend's HTTPS API instead of SMTP (useful where SMTP ports are blocked). Takes priority over SMTP |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_UPLOAD_PRESET` | optional | Image uploads to Cloudinary (unsigned preset). **Needed on Vercel**, because its filesystem is read-only |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | optional | Admin account created by the seed |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | optional (**required on Vercel for sample data**) | Admin account created by the seed |
+| `NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS` | optional | `true` shows the demo customer login on the sign-in page in production |
 
 ### Razorpay test mode
 1. Create a free account at https://dashboard.razorpay.com and switch to **Test Mode**.
@@ -163,16 +164,14 @@ Create a project, go to **Project Settings → Database → Connection string (U
 ## ☁️ Deploy to Vercel
 
 1. Push this repository to GitHub, then on https://vercel.com **import** it as a new project (framework: Next.js).
-2. **Add a PostgreSQL database.** Without one the site builds, but the store can't load. The easiest way is Vercel's **Storage** tab → **Create Database** → **Neon (Postgres)** → connect it to this project. That adds `DATABASE_URL` for you. Supabase or Neon directly also work: copy the connection string and add it yourself as `DATABASE_URL`.
-3. In **Vercel → Project → Settings → Environment Variables**, add `NEXTAUTH_SECRET` (any long random string), and set both `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to your `https://<project>.vercel.app` URL. Add the Razorpay, email, Cloudinary and Google variables you need.
-4. Create the tables and load the sample data into the hosted database once, from your computer (use the same connection string):
-   ```bash
-   DATABASE_URL="<your hosted url>" npx prisma db push
-   ```
-   ```bash
-   DATABASE_URL="<your hosted url>" npm run db:seed
-   ```
-5. Redeploy (**Deployments → ⋯ → Redeploy**). Environment variables only apply to new deployments. The build doesn't need the database, so it succeeds even before steps 2–4. Until they're done, the home page shows "Dukan is getting ready".
+2. **Add a PostgreSQL database.** In the project, open the **Storage** tab → **Create Database** → **Neon (Postgres)** → **Connect** it to this project (all environments). This adds `DATABASE_URL` for you. Supabase or another Postgres also works: add its connection string yourself as `DATABASE_URL`.
+3. In **Settings → Environment Variables**, add:
+   - `NEXTAUTH_SECRET`: any long random string.
+   - `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL`: your `https://<project>.vercel.app` URL.
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the admin login for your store. Choose your own strong password.
+   - Optionally, the Razorpay, email, Cloudinary and Google variables.
+4. **Redeploy** (**Deployments → ⋯ → Redeploy**). Environment variables only apply to new deployments.
+5. **The database is set up automatically during the build.** `scripts/prepare-db.mjs` creates or updates the tables. If the store is empty, it loads the sample catalogue, and you'll see `Empty store — loading sample data…` in the build log. It never deletes existing data, and on later deploys it only syncs the tables. On Vercel it won't load sample data until `ADMIN_PASSWORD` is set, so a public store never uses the default admin password. You don't need to run any commands on your own computer. Without a database, the build still succeeds and the home page shows "Dukan is getting ready".
 6. If you use Google sign-in, add `https://<your-domain>/api/auth/callback/google` as an authorised redirect URI in Google Cloud Console.
 
 > For production, consider moving to `prisma migrate` (`npx prisma migrate dev --name init` locally, then `npm run db:migrate` in CI), a shared rate limiter such as Upstash Redis, and a transactional email provider.
@@ -184,7 +183,8 @@ Create a project, go to **Project Settings → Database → Connection string (U
 | Script | Purpose |
 |---|---|
 | `npm run dev` | Start the dev server |
-| `npm run build` / `npm start` | Production build and start |
+| `npm run build` / `npm start` | Production build and start. `build` first syncs the tables and seeds an empty store when `DATABASE_URL` is set |
+| `npm run build:app` | Build without touching the database |
 | `npm run typecheck` | TypeScript check |
 | `npm run db:push` | Sync the Prisma schema to the database |
 | `npm run db:seed` | Seed sample data (this replaces existing data) |

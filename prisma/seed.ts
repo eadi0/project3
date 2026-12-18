@@ -182,7 +182,7 @@ async function main() {
   await prisma.wishlistItem.createMany({ data: allProducts.slice(0, 3).map((p) => ({ userId: customer.id, productId: p.id })) });
 
   console.log(`✅ Seeded ${allProducts.length} products in ${categories.length} categories.`);
-  console.log(`   Admin:    ${admin.email} / ${adminPassword}`);
+  console.log(`   Admin:    ${admin.email} / ${process.env.ADMIN_PASSWORD ? "(your ADMIN_PASSWORD)" : adminPassword}`);
   console.log(`   Customer: customer@dukan.example / Customer@123`);
 }
 

@@ -56,9 +56,12 @@ export function SignInForm({ googleEnabled }: { googleEnabled: boolean }) {
         </>
       )}
       <p className="text-xs text-gray-600">By continuing, you agree to Dukan&apos;s Conditions of Use and Privacy Notice.</p>
-      <div className="rounded bg-gray-50 p-2 text-xs text-gray-600">
-        <b>Demo accounts:</b><br />Customer: customer@dukan.example / Customer@123<br />Admin: admin@dukan.example / Admin@123
-      </div>
+      {(process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === "true") && (
+        <div className="rounded bg-gray-50 p-2 text-xs text-gray-600">
+          <b>Demo account:</b><br />Customer: customer@dukan.example / Customer@123
+          {process.env.NODE_ENV !== "production" && <><br />Admin: admin@dukan.example / Admin@123</>}
+        </div>
+      )}
     </div>
   );
 }
