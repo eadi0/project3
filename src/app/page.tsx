@@ -10,14 +10,31 @@ import { formatINR, TAGLINE } from "@/lib/format";
 
 export const revalidate = 120;
 
+function StoreUnavailable() {
+  return (
+    <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-16 text-center" role="alert">
+      <div className="text-6xl" aria-hidden>🛍️</div>
+      <h1 className="mt-4 text-2xl font-bold">Dukan is getting ready</h1>
+      <p className="mt-2 text-sm text-gray-600">We can&apos;t load the store right now. Please refresh in a moment.</p>
+      <Link href="/" className="btn-primary mt-6">Refresh</Link>
+    </div>
+  );
+}
+
 export default async function HomePage() {
-  const [banners, categories, deals, bestSellers, recommended] = await Promise.all([
+  const data = await Promise.all([
     prisma.banner.findMany({ where: { isActive: true }, orderBy: { sort: "asc" } }),
     getCategories(),
     productRow({ dealEndsAt: { gt: new Date() } }, [{ dealEndsAt: "asc" }], 14),
     productRow({}, [{ salesCount: "desc" }], 14),
     productRow({ OR: [{ isFeatured: true }, { rating: { gte: 4.3 } }] }, [{ rating: "desc" }, { reviewCount: "desc" }], 14),
-  ]);
+  ]).catch((e) => {
+    // Lets the site build and show a friendly page when the database isn't configured or is down.
+    console.error("Home page: database unavailable", e);
+    return null;
+  });
+  if (!data) return <StoreUnavailable />;
+  const [banners, categories, deals, bestSellers, recommended] = data;
   const soonest = deals[0]?.dealEndsAt;
 
   return (

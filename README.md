@@ -163,16 +163,16 @@ Create a project, go to **Project Settings → Database → Connection string (U
 ## ☁️ Deploy to Vercel
 
 1. Push this repository to GitHub, then on https://vercel.com **import** it as a new project (framework: Next.js).
-2. Create a hosted PostgreSQL database (Supabase, Neon or Vercel Postgres) and copy its connection string.
-3. In **Vercel → Project → Settings → Environment Variables**, add `DATABASE_URL`, `NEXTAUTH_SECRET`, and `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` (your `https://<project>.vercel.app` URL). Add the Razorpay, SMTP, Cloudinary and Google variables you need.
-4. Create the tables and seed the hosted database once, from your machine:
+2. **Add a PostgreSQL database.** Without one the site builds, but the store can't load. The easiest way is Vercel's **Storage** tab → **Create Database** → **Neon (Postgres)** → connect it to this project. That adds `DATABASE_URL` for you. Supabase or Neon directly also work: copy the connection string and add it yourself as `DATABASE_URL`.
+3. In **Vercel → Project → Settings → Environment Variables**, add `NEXTAUTH_SECRET` (any long random string), and set both `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to your `https://<project>.vercel.app` URL. Add the Razorpay, email, Cloudinary and Google variables you need.
+4. Create the tables and load the sample data into the hosted database once, from your computer (use the same connection string):
    ```bash
    DATABASE_URL="<your hosted url>" npx prisma db push
    ```
    ```bash
    DATABASE_URL="<your hosted url>" npm run db:seed
    ```
-5. Deploy. The build command (`npm run build`) runs `prisma generate` automatically. The database must be reachable during the build, because the home page and sitemap are pre-rendered.
+5. Redeploy (**Deployments → ⋯ → Redeploy**). Environment variables only apply to new deployments. The build doesn't need the database, so it succeeds even before steps 2–4. Until they're done, the home page shows "Dukan is getting ready".
 6. If you use Google sign-in, add `https://<your-domain>/api/auth/callback/google` as an authorised redirect URI in Google Cloud Console.
 
 > For production, consider moving to `prisma migrate` (`npx prisma migrate dev --name init` locally, then `npm run db:migrate` in CI), a shared rate limiter such as Upstash Redis, and a transactional email provider.
