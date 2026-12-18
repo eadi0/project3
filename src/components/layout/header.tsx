@@ -7,8 +7,9 @@ import { SearchBar } from "./search-bar";
 import { LocationSelector } from "./location-selector";
 import { AccountMenu } from "./account-menu";
 import { CategoryDrawer } from "./category-drawer";
+import { MegaMenu } from "./mega-menu";
 
-export type NavCategory = { name: string; slug: string; icon: string | null };
+export type NavCategory = { name: string; slug: string; icon: string | null; subcategories: string[] };
 
 export function Header({ categories }: { categories: NavCategory[] }) {
   const { count, ready } = useCart();
@@ -50,23 +51,26 @@ export function Header({ categories }: { categories: NavCategory[] }) {
           </div>
         </div>
       </div>
-      <nav aria-label="Secondary" className="bg-navy-light text-sm text-white">
-        <div className="no-scrollbar mx-auto flex max-w-[1500px] items-center gap-1 overflow-x-auto px-2 py-1 md:px-4">
+      <nav aria-label="Secondary" className="relative bg-navy-light text-sm text-white">
+        <div className="mx-auto flex max-w-[1500px] items-center gap-1 px-2 py-1 md:px-4">
           <button onClick={() => setDrawer(true)} className="flex shrink-0 items-center gap-1 rounded px-2 py-1 font-bold hover:ring-1 hover:ring-white">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="M4 6h16M4 12h16M4 18h16" /></svg>
             All
           </button>
+          <MegaMenu categories={categories} />
+          <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
           {[
             ["Today's Deals", "/deals"],
             ["Best Sellers", "/best-sellers"],
             ["New Arrivals", "/new-arrivals"],
             ["Customer Service", "/customer-service"],
-            ...categories.slice(0, 5).map((c) => [c.name, `/category/${c.slug}`]),
+            ...categories.slice(0, 8).map((c) => [c.name, `/category/${c.slug}`]),
           ].map(([label, href]) => (
             <Link key={href} href={href} className="shrink-0 whitespace-nowrap rounded px-2 py-1 hover:ring-1 hover:ring-white">
               {label}
             </Link>
           ))}
+          </div>
         </div>
         <div className="border-t border-white/10 px-2 py-1.5 md:hidden">
           <LocationSelector compact />

@@ -263,6 +263,9 @@ export default function CheckoutPage() {
                   <p className="text-lg font-bold text-deal">Order total: {formatINR(total)}</p>
                 </div>
                 <p className="text-xs text-gray-500">By placing your order, you agree to Dukan&apos;s Conditions of Use &amp; Sale and Privacy Notice.</p>
+                <p className="rounded border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900" role="note">
+                  Demo store: payments run in test mode only. No real orders, payments or deliveries are made.
+                </p>
               </div>
             )}
           </section>

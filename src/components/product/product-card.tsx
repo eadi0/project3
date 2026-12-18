@@ -7,6 +7,8 @@ import { Countdown } from "@/components/ui/countdown";
 import { AddToCartButton } from "./add-to-cart-button";
 import { WishlistHeart } from "./wishlist-heart";
 import { FREE_DELIVERY_THRESHOLD } from "@/lib/pricing";
+import { Badges } from "@/components/ui/badges";
+import { deliveryDate } from "@/lib/attributes";
 
 export function ProductCard({ p, priority = false, compact = false }: { p: ProductCardData; priority?: boolean; compact?: boolean }) {
   const deal = p.dealEndsAt && new Date(p.dealEndsAt) > new Date();
@@ -20,6 +22,7 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
             <span className="absolute left-0 top-2 rounded-r bg-deal px-2 py-0.5 text-xs font-bold text-white">{p.discount}% off</span>
           )}
         </div>
+        <Badges p={p} max={compact ? 1 : 2} className="mb-1" />
         {!compact && <p className="text-xs text-gray-500">{p.brand}</p>}
         <h3 className="line-clamp-2 text-sm leading-snug text-gray-900 group-hover:text-deal">{p.title}</h3>
         <div className="mt-1 flex items-center gap-1 text-xs">
@@ -37,10 +40,11 @@ export function ProductCard({ p, priority = false, compact = false }: { p: Produ
         </div>
         {!compact && (
           <p className="mt-1 text-xs text-gray-700">
-            {p.price >= FREE_DELIVERY_THRESHOLD ? <><b>FREE Delivery</b> by Dukan</> : "FREE Delivery on orders over ₹499"}
+            {p.price >= FREE_DELIVERY_THRESHOLD ? <><b>FREE Delivery</b> {deliveryDate(p.deliveryDays)}</> : <>Delivery by <b>{deliveryDate(p.deliveryDays)}</b></>}
           </p>
         )}
         {p.stock > 0 && p.stock <= 5 && <p className="mt-0.5 text-xs font-medium text-deal">Only {p.stock} left in stock</p>}
+        {p.stock <= 0 && <p className="mt-0.5 text-xs font-medium text-gray-500">Currently unavailable</p>}
       </Link>
       {!compact && <AddToCartButton p={p} className="mt-2" />}
     </article>

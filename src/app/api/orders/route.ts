@@ -34,16 +34,18 @@ export async function POST(req: NextRequest) {
     const p = products.find((x) => x.id === it.productId);
     if (!p) return NextResponse.json({ error: "Some items in your cart are no longer available." }, { status: 400 });
     let price = p.price;
+    let mrp = p.mrp;
     let variantLabel: string | null = null;
     if (p.variants.length) {
       const v = p.variants.find((x) => x.id === it.variantId);
       if (!v) return NextResponse.json({ error: `Please choose a size/colour for "${p.title}".` }, { status: 400 });
       price = v.price ?? p.price;
+      mrp = v.mrp ?? (v.price ? Math.max(v.price, p.mrp) : p.mrp);
       variantLabel = [v.color, v.size].filter(Boolean).join(" / ");
       if (v.stock < it.quantity) return NextResponse.json({ error: `Only ${v.stock} left of "${p.title} (${variantLabel})".` }, { status: 400 });
     }
     if (p.stock < it.quantity) return NextResponse.json({ error: p.stock ? `Only ${p.stock} left of "${p.title}".` : `"${p.title}" is out of stock.` }, { status: 400 });
-    lines.push({ productId: p.id, variantId: p.variants.length ? it.variantId! : null, variantLabel, title: p.title, image: p.images[0], price, mrp: p.mrp, quantity: it.quantity });
+    lines.push({ productId: p.id, variantId: p.variants.length ? it.variantId! : null, variantLabel, title: p.title, image: p.images[0], price, mrp, quantity: it.quantity });
   }
 
   const itemsTotal = lines.reduce((s, l) => s + l.price * l.quantity, 0);

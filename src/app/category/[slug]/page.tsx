@@ -17,5 +17,5 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const c = await prisma.category.findUnique({ where: { slug } });
   if (!c) notFound();
-  return <ListingPage title={c.name} intro={c.description ?? undefined} basePath={`/category/${slug}`} searchParams={await searchParams} preset={{ category: slug }} />;
+  return <ListingPage title={c.name} basePath={`/category/${slug}`} searchParams={await searchParams} preset={{ category: slug }} category={c} />;
 }

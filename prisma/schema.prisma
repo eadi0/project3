@@ -93,39 +93,50 @@ model Address {
 }
 
 model Category {
-  id          String    @id @default(cuid())
-  name        String    @unique
-  slug        String    @unique
-  description String?
-  image       String?
-  icon        String?
-  sort        Int       @default(0)
-  products    Product[]
+  id            String    @id @default(cuid())
+  name          String    @unique
+  slug          String    @unique
+  description   String?
+  image         String?
+  icon          String?
+  color         String? // banner colour for the category landing page
+  subcategories String[]
+  filterKeys    String[] // attribute names shown as filters on the listing page, e.g. RAM, Size, Author
+  sort          Int       @default(0)
+  products      Product[]
 }
 
 model Product {
-  id          String    @id @default(cuid())
-  slug        String    @unique
-  title       String
-  brand       String
-  description String
-  bullets     String[]
-  specs       Json      @default("{}")
-  images      String[]
-  price       Int // selling price in whole rupees
-  mrp         Int // maximum retail price in whole rupees
-  discount    Int       @default(0) // derived: % off MRP, stored for filtering/sorting
-  stock       Int       @default(0)
-  categoryId  String
-  category    Category  @relation(fields: [categoryId], references: [id])
-  rating      Float     @default(0)
-  reviewCount Int       @default(0)
-  salesCount  Int       @default(0)
-  isFeatured  Boolean   @default(false)
-  isActive    Boolean   @default(true)
-  dealEndsAt  DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  title           String
+  brand           String
+  description     String
+  bullets         String[]
+  specs           Json      @default("{}")
+  images          String[]
+  price           Int // selling price in whole rupees
+  mrp             Int // maximum retail price in whole rupees
+  discount        Int       @default(0) // derived: % off MRP, stored for filtering/sorting
+  stock           Int       @default(0)
+  categoryId      String
+  category        Category  @relation(fields: [categoryId], references: [id])
+  subcategory     String?
+  badges          String[] // stored badges, e.g. "Best Seller", "Dukan's Choice"; others are derived
+  attributes      Json      @default("{}") // filterable values: { "RAM": ["8 GB"], "Colour": ["Black", "Blue"] }
+  sizeLabel       String? // what the variant "size" means: Size, Variant, Pack Size, Weight…
+  deliveryDays    Int       @default(3)
+  rating          Float     @default(0)
+  reviewCount     Int       @default(0)
+  // Ratings without written reviews (demo data); combined with approved reviews when the rating is recalculated.
+  baseRatingCount Int       @default(0)
+  baseRatingSum   Int       @default(0)
+  salesCount      Int       @default(0)
+  isFeatured      Boolean   @default(false)
+  isActive        Boolean   @default(true)
+  dealEndsAt      DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   variants   Variant[]
   reviews    Review[]
@@ -134,6 +145,7 @@ model Product {
   orderItems OrderItem[]
 
   @@index([categoryId])
+  @@index([subcategory])
   @@index([brand])
   @@index([price])
 }
@@ -146,6 +158,7 @@ model Variant {
   size      String?
   stock     Int     @default(0)
   price     Int? // optional override of product price
+  mrp       Int? // optional override of product MRP (e.g. bigger pack sizes)
 
   @@index([productId])
 }

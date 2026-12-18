@@ -6,6 +6,8 @@ import { execSync } from "node:child_process";
 const url = process.env.DATABASE_URL;
 const onVercel = Boolean(process.env.VERCEL);
 const hasAdminPassword = Boolean(process.env.ADMIN_PASSWORD);
+// Set RESEED_DEMO_DATA=true for one deploy to replace ALL data with a fresh demo catalogue.
+const reseed = process.env.RESEED_DEMO_DATA === "true";
 if (!url) {
   console.log("ℹ️  DATABASE_URL is not set — skipping database setup. The site will build, but the store needs a database to work.");
   process.exit(0);
@@ -26,7 +28,7 @@ const { PrismaClient } = await import("@prisma/client");
 const prisma = new PrismaClient({ datasources: { db: { url: direct } } });
 const products = await prisma.product.count();
 await prisma.$disconnect();
-if (products > 0) {
+if (products > 0 && !reseed) {
   console.log(`✅ Database ready (${products} products). Existing data was left untouched.`);
   process.exit(0);
 }
@@ -34,5 +36,5 @@ if (onVercel && !hasAdminPassword) {
   console.warn("⚠️  The store is empty but ADMIN_PASSWORD is not set, so sample data was NOT loaded (a public site must not use the default admin password). Add ADMIN_EMAIL and ADMIN_PASSWORD in Vercel and redeploy.");
   process.exit(0);
 }
-console.log("🌱 Empty store — loading sample data…");
+console.log(reseed ? "🌱 RESEED_DEMO_DATA is set — replacing all data with the demo catalogue…" : "🌱 Empty store — loading sample data…");
 run("npx tsx prisma/seed.ts", { DATABASE_URL: direct });

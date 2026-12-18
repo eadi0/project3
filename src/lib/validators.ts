@@ -66,6 +66,10 @@ export const productSchema = z.object({
   categoryId: z.string().min(1, "Choose a category."),
   isFeatured: z.boolean(),
   isActive: z.boolean(),
+  subcategory: z.string().trim().max(80).nullable().optional(),
+  sizeLabel: z.string().trim().max(30).nullable().optional(),
+  deliveryDays: z.number().int().min(1).max(30).default(3),
+  badges: z.array(z.enum(["Best Seller", "Dukan's Choice"])).max(2).default([]),
   dealEndsAt: z.string().nullable().optional(),
   variants: z
     .array(
@@ -75,6 +79,7 @@ export const productSchema = z.object({
         size: z.string().trim().max(40).nullable().optional(),
         stock: z.number().int().min(0),
         price: z.number().int().min(1).nullable().optional(),
+        mrp: z.number().int().min(1).nullable().optional(),
       })
     )
     .max(50),

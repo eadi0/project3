@@ -13,7 +13,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   const { id } = await params;
   const [p, categories] = await Promise.all([
     prisma.product.findUnique({ where: { id }, include: { variants: { orderBy: { id: "asc" } } } }),
-    prisma.category.findMany({ orderBy: { sort: "asc" }, select: { id: true, name: true } }),
+    prisma.category.findMany({ orderBy: { sort: "asc" }, select: { id: true, name: true, subcategories: true } }),
   ]);
   if (!p) notFound();
   return (
@@ -39,7 +39,11 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           isFeatured: p.isFeatured,
           isActive: p.isActive,
           dealEndsAt: p.dealEndsAt ? toLocal(p.dealEndsAt) : "",
-          variants: p.variants.map((v) => ({ id: v.id, color: v.color ?? "", size: v.size ?? "", stock: v.stock, price: v.price })),
+          subcategory: p.subcategory ?? "",
+          sizeLabel: p.sizeLabel ?? "",
+          deliveryDays: p.deliveryDays,
+          badges: p.badges,
+          variants: p.variants.map((v) => ({ id: v.id, color: v.color ?? "", size: v.size ?? "", stock: v.stock, price: v.price, mrp: v.mrp })),
         }}
       />
     </div>

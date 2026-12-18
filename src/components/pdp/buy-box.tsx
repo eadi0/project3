@@ -9,9 +9,14 @@ import { Price } from "@/components/ui/price";
 import { Countdown } from "@/components/ui/countdown";
 import { formatINR } from "@/lib/format";
 import { FREE_DELIVERY_THRESHOLD } from "@/lib/pricing";
+import { deliveryDate, swatchColor, unitPrice } from "@/lib/attributes";
+import { SizeChart } from "./size-chart";
 
-type Variant = { id: string; color: string | null; size: string | null; stock: number; price: number | null };
-type P = { id: string; slug: string; title: string; images: string[]; price: number; mrp: number; stock: number; dealEndsAt: string | null; variants: Variant[] };
+type Variant = { id: string; color: string | null; size: string | null; stock: number; price: number | null; mrp: number | null };
+type P = {
+  id: string; slug: string; title: string; images: string[]; price: number; mrp: number; stock: number; dealEndsAt: string | null; variants: Variant[];
+  sizeLabel: string | null; deliveryDays: number; notes?: string[]; netQuantity?: string | null;
+};
 
 export function BuyBox({ p }: { p: P }) {
   const router = useRouter();
@@ -21,7 +26,10 @@ export function BuyBox({ p }: { p: P }) {
   const colors = useMemo(() => [...new Set(p.variants.map((v) => v.color).filter(Boolean))] as string[], [p.variants]);
   const sizes = useMemo(() => [...new Set(p.variants.map((v) => v.size).filter(Boolean))] as string[], [p.variants]);
   const [color, setColor] = useState<string | null>(colors[0] ?? null);
-  const [size, setSize] = useState<string | null>(null);
+  // Single-option products and priced options (storage, pack size, format) start on the first option.
+  const [size, setSize] = useState<string | null>(() =>
+    sizes.length === 1 || p.variants.some((v) => v.price != null) ? (sizes.find((s) => p.variants.some((v) => v.size === s && v.stock > 0)) ?? null) : null
+  );
   const [qty, setQty] = useState(1);
   const [pin, setPin] = useState("");
   const [delivery, setDelivery] = useState<{ label: string; city: string; cod: boolean } | null>(null);
@@ -43,6 +51,12 @@ export function BuyBox({ p }: { p: P }) {
     : null;
   const needsSize = sizes.length > 0 && !size;
   const price = variant?.price ?? p.price;
+  const mrp = variant?.mrp ?? (variant?.price ? Math.max(variant.price, p.mrp) : p.mrp);
+  const sizeName = p.sizeLabel ?? "Size";
+  const perUnit = unitPrice(price, size ?? (sizes.length === 1 ? sizes[0] : null) ?? p.netQuantity);
+  // Lowest price for each size option, shown on the option buttons when sizes cost different amounts.
+  const sizePrice = (s: string) => p.variants.find((v) => v.size === s)?.price ?? p.price;
+  const pricedSizes = sizes.some((s) => sizePrice(s) !== p.price);
   const stock = p.variants.length ? (variant ? variant.stock : needsSize ? p.stock : 0) : p.stock;
   const maxQty = Math.max(1, Math.min(MAX_QTY, stock));
   const stockFor = (c: string | null, s: string | null) =>
@@ -62,12 +76,12 @@ export function BuyBox({ p }: { p: P }) {
 
   function addToCart(): boolean {
     if (p.variants.length && !variant) {
-      setVariantError(needsSize ? "Please select a size." : "Please select an option.");
+      setVariantError(needsSize ? `Please select a ${sizeName.toLowerCase()}.` : "Please select an option.");
       return false;
     }
     if (stock <= 0) return false;
     const label = variant ? [variant.color, variant.size].filter(Boolean).join(" / ") : null;
-    add({ productId: p.id, variantId: variant?.id ?? null, variantLabel: label, slug: p.slug, title: p.title, image: p.images[0], price, mrp: p.mrp, stock }, qty);
+    add({ productId: p.id, variantId: variant?.id ?? null, variantLabel: label, slug: p.slug, title: p.title, image: p.images[0], price, mrp, stock }, qty);
     return true;
   }
 
@@ -81,9 +95,14 @@ export function BuyBox({ p }: { p: P }) {
         </div>
       )}
       <div>
-        <Price price={price} mrp={p.mrp} size="lg" showSave />
+        <Price price={price} mrp={mrp} size="lg" showSave />
+        {perUnit && <p className="text-sm text-gray-700">({formatINR(perUnit.value)} / {perUnit.unit})</p>}
         <p className="text-sm text-gray-700">Inclusive of all taxes</p>
-        {price >= FREE_DELIVERY_THRESHOLD && <p className="mt-1 text-sm"><b>FREE delivery</b> on this item</p>}
+        <p className="mt-1 text-sm">
+          {price >= FREE_DELIVERY_THRESHOLD ? <><b>FREE delivery</b> </> : <>Delivery </>}
+          <b>{deliveryDate(p.deliveryDays)}</b>{price < FREE_DELIVERY_THRESHOLD && <> · FREE over {formatINR(FREE_DELIVERY_THRESHOLD)}</>}
+        </p>
+        {p.notes?.map((n) => <p key={n} className="mt-1 text-sm text-gray-700">{n}</p>)}
       </div>
 
       {colors.length > 0 && (
@@ -93,7 +112,8 @@ export function BuyBox({ p }: { p: P }) {
             {colors.map((c) => {
               const out = stockFor(c, size) === 0;
               return (
-                <button key={c} type="button" onClick={() => { setColor(c); setVariantError(""); }} aria-pressed={color === c} className={`rounded-md border px-3 py-1.5 text-sm ${color === c ? "border-accent bg-accent-soft ring-1 ring-accent" : "border-gray-300 bg-white hover:bg-gray-50"} ${out ? "text-gray-400 line-through" : ""}`}>
+                <button key={c} type="button" onClick={() => { setColor(c); setVariantError(""); }} aria-pressed={color === c} className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm ${color === c ? "border-accent bg-accent-soft ring-1 ring-accent" : "border-gray-300 bg-white hover:bg-gray-50"} ${out ? "text-gray-400 line-through" : ""}`}>
+                  <span className="h-4 w-4 shrink-0 rounded-full border border-gray-300" style={{ background: swatchColor(c) ?? "conic-gradient(#f87171,#facc15,#4ade80,#60a5fa,#c084fc,#f87171)" }} aria-hidden />
                   {c}
                 </button>
               );
@@ -103,17 +123,19 @@ export function BuyBox({ p }: { p: P }) {
       )}
       {sizes.length > 0 && (
         <fieldset>
-          <legend className="mb-1 text-sm">Size: <b>{size ?? "Select"}</b></legend>
+          <legend className="mb-1 text-sm">{sizeName}: <b>{size ?? "Select"}</b></legend>
           <div className="flex flex-wrap gap-2">
             {sizes.map((s) => {
               const out = stockFor(color, s) === 0;
               return (
                 <button key={s} type="button" disabled={out} onClick={() => { setSize(s); setVariantError(""); setQty(1); }} aria-pressed={size === s} className={`min-w-12 rounded-md border px-3 py-1.5 text-sm ${size === s ? "border-accent bg-accent-soft ring-1 ring-accent" : "border-gray-300 bg-white hover:bg-gray-50"} disabled:cursor-not-allowed disabled:text-gray-400 disabled:line-through`}>
                   {s}
+                  {pricedSizes && <span className="block text-xs font-semibold">{formatINR(sizePrice(s))}</span>}
                 </button>
               );
             })}
           </div>
+          {sizeName === "Size" && <div className="mt-2"><SizeChart sizes={sizes} /></div>}
         </fieldset>
       )}
       {variantError && <p className="text-sm text-red-600" role="alert">{variantError}</p>}

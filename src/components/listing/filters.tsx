@@ -3,11 +3,13 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Stars } from "@/components/ui/stars";
 import { formatINR } from "@/lib/format";
+import { swatchColor } from "@/lib/attributes";
 
 type Props = {
   categories: { name: string; slug: string }[];
   brands: { name: string; count: number }[];
   priceRange: { min: number; max: number };
+  facets?: { key: string; param: string; values: { value: string; count: number }[] }[];
   lockedCategory?: string;
 };
 
@@ -38,7 +40,7 @@ export function Filters(props: Props) {
   );
 }
 
-function FilterBody({ categories, brands, priceRange, lockedCategory }: Props) {
+function FilterBody({ categories, brands, priceRange, facets = [], lockedCategory }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -61,7 +63,8 @@ function FilterBody({ categories, brands, priceRange, lockedCategory }: Props) {
   }
   const setParam = (k: string, v: string | null) => update((p) => (v ? p.set(k, v) : p.delete(k)));
   const selectedBrands = (sp.get("brand") ?? "").split(",").filter(Boolean);
-  const anyActive = ["brand", "minPrice", "maxPrice", "rating", "discount", "inStock", ...(lockedCategory ? [] : ["category"])].some((k) => sp.has(k));
+  const filterParams = ["brand", "minPrice", "maxPrice", "rating", "discount", "inStock", "sub", ...facets.map((f) => f.param), ...(lockedCategory ? [] : ["category"])];
+  const anyActive = filterParams.some((k) => sp.has(k));
 
   const h = "mb-2 text-sm font-bold text-gray-900";
   const opt = (active: boolean) => `block w-full rounded px-1 py-0.5 text-left text-sm hover:text-deal ${active ? "font-bold text-gray-900" : "text-gray-700"}`;
@@ -69,7 +72,7 @@ function FilterBody({ categories, brands, priceRange, lockedCategory }: Props) {
   return (
     <div className={`space-y-5 ${pending ? "opacity-60" : ""}`}>
       {anyActive && (
-        <button className="link text-sm" onClick={() => update((p) => ["brand", "minPrice", "maxPrice", "rating", "discount", "inStock", ...(lockedCategory ? [] : ["category"])].forEach((k) => p.delete(k)))}>
+        <button className="link text-sm" onClick={() => update((p) => [...filterParams, ...[...p.keys()].filter((k) => k.startsWith("f_"))].forEach((k) => p.delete(k)))}>
           ✕ Clear all filters
         </button>
       )}
@@ -78,12 +81,42 @@ function FilterBody({ categories, brands, priceRange, lockedCategory }: Props) {
           <h3 className={h}>Category</h3>
           <button className={opt(!sp.get("category"))} onClick={() => setParam("category", null)}>All Categories</button>
           {categories.map((c) => (
-            <button key={c.slug} className={opt(sp.get("category") === c.slug)} onClick={() => setParam("category", c.slug)}>
+            <button key={c.slug} className={opt(sp.get("category") === c.slug)} onClick={() => update((p) => { p.set("category", c.slug); p.delete("sub"); [...p.keys()].filter((k) => k.startsWith("f_")).forEach((k) => p.delete(k)); })}>
               {c.name}
             </button>
           ))}
         </div>
       )}
+      {facets.map((f) => {
+        const selected = (sp.get(f.param) ?? "").split("|").filter(Boolean);
+        return (
+          <div key={f.key}>
+            <h3 className={h}>{f.key}</h3>
+            <div className="max-h-56 space-y-1 overflow-y-auto">
+              {f.values.map(({ value, count }) => {
+                const on = selected.includes(value);
+                const sw = f.key === "Colour" ? swatchColor(value) : null;
+                return (
+                  <label key={value} className="flex cursor-pointer items-center gap-2 text-sm text-gray-800">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => {
+                        const next = on ? selected.filter((x) => x !== value) : [...selected, value];
+                        setParam(f.param, next.length ? next.join("|") : null);
+                      }}
+                      className="h-4 w-4 accent-link"
+                    />
+                    {f.key === "Colour" && <span className="h-4 w-4 shrink-0 rounded-full border border-gray-300" style={{ background: sw ?? "conic-gradient(#f87171,#facc15,#4ade80,#60a5fa,#c084fc,#f87171)" }} aria-hidden />}
+                    {f.key === "Diet" && <VegMark veg={value === "Veg" || value === "Vegan"} />}
+                    <span className="min-w-0 truncate">{value}</span> <span className="text-xs text-gray-500">({count})</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
       <div>
         <h3 className={h}>Customer Review</h3>
         {[4, 3, 2, 1].map((r) => (
@@ -160,5 +193,15 @@ function FilterBody({ categories, brands, priceRange, lockedCategory }: Props) {
         </label>
       </div>
     </div>
+  );
+}
+
+/** The Indian veg (green) / non-veg (brown) food mark. */
+export function VegMark({ veg, size = 14 }: { veg: boolean; size?: number }) {
+  const c = veg ? "#16a34a" : "#92400e";
+  return (
+    <span role="img" aria-label={veg ? "Vegetarian" : "Non-vegetarian"} className="inline-flex shrink-0 items-center justify-center border-2 bg-white" style={{ width: size, height: size, borderColor: c }}>
+      <span className="rounded-full" style={{ width: size / 2.2, height: size / 2.2, background: c }} />
+    </span>
   );
 }

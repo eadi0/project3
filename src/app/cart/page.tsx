@@ -27,13 +27,13 @@ export default function CartPage() {
     if (!all.length) return;
     fetch(`/api/products/by-ids?ids=${[...new Set(all.map((i) => i.productId))].join(",")}`)
       .then((r) => r.json())
-      .then((d: { products: { id: string; price: number; mrp: number; stock: number; variants: { id: string; stock: number; price: number | null }[] }[] }) => {
+      .then((d: { products: { id: string; price: number; mrp: number; stock: number; variants: { id: string; stock: number; price: number | null; mrp: number | null }[] }[] }) => {
         const updates: Record<string, { price: number; mrp: number; stock: number }> = {};
         for (const it of all) {
           const p = d.products.find((x) => x.id === it.productId);
           if (!p) continue;
           const v = it.variantId ? p.variants.find((x) => x.id === it.variantId) : null;
-          updates[it.key] = { price: v?.price ?? p.price, mrp: p.mrp, stock: v ? v.stock : p.stock };
+          updates[it.key] = { price: v?.price ?? p.price, mrp: v?.mrp ?? (v?.price ? Math.max(v.price, p.mrp) : p.mrp), stock: v ? v.stock : p.stock };
         }
         cart.refresh(updates);
       })

@@ -4,7 +4,58 @@
 
 Dukan is a full-stack, mobile-first e-commerce marketplace for India (prices in ₹), built with **Next.js 15 (App Router) + Tailwind CSS + Prisma + PostgreSQL**. It covers the whole shopping journey: browsing and search, product pages, cart, a multi-step checkout with Razorpay (test mode) or Cash on Delivery, customer accounts with order tracking, returns and PDF invoices, and a role-protected admin dashboard.
 
-The store opens with **58 sample products in 9 categories**, plus reviews, Q&A, coupons, banners and demo orders.
+> **Demo store.** Every product, brand, price and review is sample data for display only. A banner at the top of every page says so, and payments run in **test mode only**: no real orders, payments or deliveries.
+
+The store opens with a **demo catalogue of 210 products in 18 categories** (10–12 per category), plus reviews, Q&A, coupons, banners and demo orders in every status.
+
+---
+
+## 🗂️ Demo catalogue
+
+All brands are fictional (Voltix, Orbitel, UrbanThread, HomeNest, Frostline and others). Prices run from ₹65 to ₹1,49,999.
+
+| # | Category | Subcategories | Listing filters |
+|---|---|---|---|
+| 1 | Mobiles & Accessories | Smartphones, Wireless Earbuds, Chargers & Cables, Power Banks, Cases & Covers, Screen Guards | RAM, Storage, Colour |
+| 2 | Electronics | Laptops, Tablets, Smartwatches, Headphones, Bluetooth Speakers, Cameras, Smart TVs | Colour, Connectivity |
+| 3 | Computers & Gaming | Monitors, Keyboards, Mice, Gaming Consoles, Controllers, Storage Drives | Connectivity, Colour |
+| 4 | Men's Fashion | T-Shirts, Shirts, Jeans, Kurtas, Jackets, Sneakers, Formal Shoes, Wallets, Watches | Size, Colour, Material |
+| 5 | Women's Fashion | Sarees, Kurtis, Dresses, Tops, Jeans, Handbags, Sandals, Heels, Jewellery | Size, Colour, Material |
+| 6 | Kids & Baby | Kids' Clothing, Baby Care, Diapers, Feeding, School Bags, Strollers | Age Group, Size |
+| 7 | Home & Kitchen | Cookware, Pressure Cookers, Dinner Sets, Water Bottles, Bedsheets, Curtains, Storage Containers | Material, Capacity |
+| 8 | Furniture & Home Decor | Sofas, Beds, Study Tables, Office Chairs, Bookshelves, Wall Clocks, Lamps, Wall Art | Material, Colour |
+| 9 | Appliances | Refrigerators, Washing Machines, Air Conditioners, Microwaves, Mixer Grinders, Water Purifiers, Ceiling Fans | Energy Rating, Capacity |
+| 10 | Beauty & Personal Care | Skincare, Makeup, Perfumes, Hair Care, Shampoos, Trimmers, Hair Dryers | Suitable For, Quantity |
+| 11 | Health & Fitness | Yoga Mats, Dumbbells, Protein & Nutrition, Fitness Bands, Weighing Scales | Ideal For, Material |
+| 12 | Sports & Outdoors | Cricket, Football, Badminton, Cycles, Camping, Sports Shoes | Sport, Size |
+| 13 | Books | Fiction, Non-Fiction, Self-Help, Exam Preparation, Children's Books | Author, Language, Format |
+| 14 | Toys & Games | Board Games, Building Blocks, Remote Control Toys, Soft Toys, Puzzles | Age Group |
+| 15 | Grocery & Gourmet | Atta & Flours, Rice, Dals & Pulses, Cooking Oil, Spices, Snacks, Tea & Coffee, Dry Fruits | Diet (veg/non-veg), Pack Size |
+| 16 | Pet Supplies | Dog Food, Cat Food, Pet Toys, Pet Beds, Leashes & Collars | Pet Type, Size |
+| 17 | Car & Bike Accessories | Helmets, Car Vacuum Cleaners, Seat Covers, Bike Covers, Car Chargers | Vehicle Type, Size |
+| 18 | Stationery & Office | Notebooks, Pens, Art Supplies, Calculators, Printers, Office Supplies | Ideal For, Pack Size |
+
+Every product has:
+- A fictional brand, category and subcategory.
+- A price, MRP and % off.
+- Four square sample images on a light background (front, angled, close-up and lifestyle) showing the product name.
+- A 3.5–4.8 star rating with a review count, plus 3–5 written sample reviews with names and dates.
+- A description, 5 "About this item" bullets and a specifications table.
+- A stock level and a delivery date.
+
+**Badges:** "Best Seller" and "Dukan's Choice" are set per product. "Deal of the Day" (deal ends within 24 hours), "New Arrival" (added in the last 30 days) and "Only a few left" (5 or fewer in stock) are worked out automatically.
+
+**Details for each kind of product:**
+- **Fashion:** sizes (S–XL, waist sizes or UK shoe sizes), colour swatches and a size chart.
+- **Phones and electronics:** RAM/storage variants priced separately, colours, warranty, and display, battery and processor specs.
+- **Grocery:** pack sizes (500 g / 1 kg / 5 kg…) priced separately, the veg/non-veg mark and price per kg or litre.
+- **Books:** author, publisher, language, pages and format (paperback/hardcover).
+- **Appliances and furniture:** dimensions, capacity, energy rating and installation information.
+- **Beauty:** skin or hair type, and quantity in ml or g.
+
+**Images:** the build can't download stock photos, so it uses the clean placeholder images that the spec allows as a fallback. To use real photos, upload them in **Admin → Products → Edit** (Cloudinary), or paste image URLs there.
+
+The catalogue lives in `prisma/demo-catalog.ts`. `prisma/seed.ts` expands each compact row into the full product.
 
 ---
 
@@ -12,9 +63,9 @@ The store opens with **58 sample products in 9 categories**, plus reviews, Q&A, 
 
 | Area | What's included |
 |---|---|
-| **Header & nav** | Dukan wordmark logo, "Deliver to" PIN selector, search with category dropdown and live autocomplete (keyboard-navigable), Account & Lists menu, Returns & Orders, cart count, secondary nav, "All" side drawer, mobile bottom navigation |
-| **Home** | Auto-sliding hero carousel (managed from admin), category grid, Today's Deals with countdown timers and % off badges, Best Sellers, Recommended for You, Recently Viewed, footer with "Back to top", link columns, social links and copyright |
-| **Listing / search** | Filters for category, dual-thumb price slider, rating, brand (with counts), discount % and availability. Sorting, pagination, "1–24 of N results", and a friendly "No results found" state |
+| **Header & nav** | Dukan wordmark logo, "Deliver to" PIN selector, search with category dropdown and live autocomplete (keyboard-navigable), Account & Lists menu, Returns & Orders, cart count, secondary nav, a "Shop by Category" mega-menu with every category and subcategory, an "All" side drawer with expandable subcategories, mobile bottom navigation, and a "Demo Store" notice bar |
+| **Home** | Auto-sliding hero carousel (managed from admin), "Shop by Category" grid of all 18 categories, a product row for each major category ("Top Picks in Electronics", "Trending in Fashion", "Grocery Essentials"…), Today's Deals with countdown timers and % off badges, Best Sellers, Recommended for You, Recently Viewed, footer with "Back to top", link columns, social links and copyright |
+| **Listing / search** | Category landing pages with a banner and subcategory chips. Category-specific filters (RAM and storage for mobiles, size and colour for fashion, author, language and format for books, and more). Search by name, brand, category, subcategory or keyword. Filters for category, dual-thumb price slider, rating, brand (with counts), discount % and availability. Sorting, pagination, "1–24 of N results", and a friendly "No results found" state |
 | **Product page** | Gallery with thumbnails and zoom on hover, brand link, rating, price/MRP/discount, "Inclusive of all taxes", size and colour variants with per-variant stock, quantity, stock status ("Only 3 left"), delivery estimate by PIN code, Add to Cart, Buy Now, Wishlist, bullet points, specifications table, Frequently bought together, Similar products, Q&A, ratings breakdown, reviews with photos, "Helpful" votes, and "Write a review" for verified buyers only. Includes JSON-LD for SEO |
 | **Cart** | Change quantity, delete, Save for later, Move to cart, coupon codes, free-delivery progress bar ("Add ₹199 more for FREE delivery"), live price and stock refresh |
 | **Checkout** | Steps: Delivery Address → Payment Method → Review → Place Order. Saved addresses, a validated new-address form (name, 10-digit mobile, 6-digit PIN, address lines, city, state). Payment by UPI, Card or Net Banking through **Razorpay test mode**, or **Cash on Delivery**. Order summary, confirmation page and confirmation email |
@@ -50,8 +101,9 @@ The store opens with **58 sample products in 9 categories**, plus reviews, Q&A, 
 .
 ├── prisma/
 │   ├── schema.prisma        # Data model (users, products, variants, orders, reviews, coupons, banners…)
-│   ├── seed.ts              # Seeds admin/customer accounts, 58 products, reviews, Q&A, coupons, banners, orders
-│   └── seed-data.ts         # The sample catalogue
+│   ├── seed.ts              # Seeds accounts, the demo catalogue, reviews, Q&A, coupons, banners and orders
+│   ├── demo-catalog.ts      # 210 demo products in 18 categories (fictional brands)
+│   └── seed-data.ts         # Banners, coupons and Q&A
 ├── public/                  # favicon, uploads/ (dev image uploads)
 └── src/
     ├── middleware.ts        # Protects /account, /checkout, /admin (+ admin role)
@@ -118,6 +170,8 @@ Open http://localhost:3000.
 | Admin | `admin@dukan.example` (or `ADMIN_EMAIL`) | `Admin@123` (or `ADMIN_PASSWORD`) |
 | Customer | `customer@dukan.example` | `Customer@123` |
 
+The demo customer has 13 sample orders in every status: Ordered, Packed, Shipped, Out for Delivery, Delivered, Return requested, Returned and Cancelled. It also has two saved addresses and a few wishlist items. On a public deployment, set your own `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first deploy. On Vercel, the sample data loads only when `ADMIN_PASSWORD` is set.
+
 Sample coupons: **WELCOME10**, **FLAT200** and **DUKAN25**.
 
 To wipe the database and reseed at any time:
@@ -171,7 +225,7 @@ Create a project, go to **Project Settings → Database → Connection string (U
    - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the admin login for your store. Choose your own strong password.
    - Optionally, the Razorpay, email, Cloudinary and Google variables.
 4. **Redeploy** (**Deployments → ⋯ → Redeploy**). Environment variables only apply to new deployments.
-5. **The database is set up automatically during the build.** `scripts/prepare-db.mjs` creates or updates the tables. If the store is empty, it loads the sample catalogue, and you'll see `Empty store — loading sample data…` in the build log. It never deletes existing data, and on later deploys it only syncs the tables. On Vercel it won't load sample data until `ADMIN_PASSWORD` is set, so a public store never uses the default admin password. You don't need to run any commands on your own computer. Without a database, the build still succeeds and the home page shows "Dukan is getting ready".
+5. **The database is set up automatically during the build.** `scripts/prepare-db.mjs` creates or updates the tables. If the store is empty, it loads the sample catalogue, and you'll see `Empty store — loading sample data…` in the build log. It never deletes existing data, and on later deploys it only syncs the tables. On Vercel it won't load sample data until `ADMIN_PASSWORD` is set, so a public store never uses the default admin password. You don't need to run any commands on your own computer. To replace an existing database with a fresh demo catalogue, add `RESEED_DEMO_DATA` = `true`, redeploy once, then delete the variable. **This wipes all data, including orders and users.** Without a database, the build still succeeds and the home page shows "Dukan is getting ready".
 6. If you use Google sign-in, add `https://<your-domain>/api/auth/callback/google` as an authorised redirect URI in Google Cloud Console.
 
 > For production, consider moving to `prisma migrate` (`npx prisma migrate dev --name init` locally, then `npm run db:migrate` in CI), a shared rate limiter such as Upstash Redis, and a transactional email provider.

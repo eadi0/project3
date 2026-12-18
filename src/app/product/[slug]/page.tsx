@@ -13,6 +13,8 @@ import { ProductRow } from "@/components/product/product-row";
 import { RecentlyViewed } from "@/components/home/recently-viewed";
 import { Stars } from "@/components/ui/stars";
 import { siteUrl } from "@/lib/format";
+import { Badges } from "@/components/ui/badges";
+import { VegMark } from "@/components/listing/filters";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -62,7 +64,15 @@ export default async function ProductPage({ params }: Props) {
     uid ? prisma.review.findUnique({ where: { productId_userId: { productId: p.id, userId: uid } } }) : null,
   ]);
   const breakdown = [1, 2, 3, 4, 5].map((s) => breakdownRaw.find((b) => b.rating === s)?._count._all ?? 0);
-  const specs = Object.entries((p.specs ?? {}) as Record<string, string>);
+  const specMap = (p.specs ?? {}) as Record<string, string>;
+  const specs = Object.entries(specMap);
+  const notes = [
+    specMap.Warranty && `🛡️ ${specMap.Warranty}`,
+    specMap.Installation && `🔧 ${specMap.Installation}`,
+    specMap["Energy Rating"] && specMap["Energy Rating"] !== "Not rated" && `⚡ ${specMap["Energy Rating"]} energy rating`,
+  ].filter(Boolean) as string[];
+  const buy = { ...p, dealEndsAt: p.dealEndsAt?.toISOString() ?? null, notes, netQuantity: specMap["Net Quantity"] ?? null };
+  const diet = specMap.Diet;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -85,14 +95,28 @@ export default async function ProductPage({ params }: Props) {
         <nav aria-label="Breadcrumb" className="text-xs text-gray-600">
           <Link href="/" className="hover:underline">Home</Link> ›{" "}
           <Link href={`/category/${p.category.slug}`} className="hover:underline">{p.category.name}</Link> ›{" "}
+          {p.subcategory && <><Link href={`/category/${p.category.slug}?sub=${encodeURIComponent(p.subcategory)}`} className="hover:underline">{p.subcategory}</Link> ›{" "}</>}
           <span className="text-gray-900">{p.brand}</span>
         </nav>
 
         <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]">
           <Gallery images={p.images} title={p.title} />
           <div className="space-y-3">
-            <h1 className="text-xl font-medium leading-snug sm:text-2xl">{p.title}</h1>
-            <Link href={`/search?brand=${encodeURIComponent(p.brand)}`} className="link text-sm">Visit the {p.brand} Store</Link>
+            <Badges p={p} />
+            <h1 className="flex items-start gap-2 text-xl font-medium leading-snug sm:text-2xl">
+              {diet && <span className="mt-1.5"><VegMark veg={diet === "Veg" || diet === "Vegan"} size={18} /></span>}
+              {p.title}
+            </h1>
+            {specMap.Author ? (
+              <p className="text-sm">
+                by <Link href={`/category/books?f_author=${encodeURIComponent(specMap.Author)}`} className="link">{specMap.Author}</Link> <span className="text-gray-500">(Author)</span>
+                {specMap.Publisher && <> · <span className="text-gray-700">{specMap.Publisher}</span></>}
+                {specMap.Pages && <> · {specMap.Pages} pages</>}
+                {specMap.Language && <> · {specMap.Language}</>}
+              </p>
+            ) : (
+              <Link href={`/search?brand=${encodeURIComponent(p.brand)}`} className="link text-sm">Visit the {p.brand} Store</Link>
+            )}
             <a href="#reviews" className="flex items-center gap-2 text-sm">
               <span>{p.rating.toFixed(1)}</span>
               <Stars rating={p.rating} size={16} />
@@ -102,11 +126,11 @@ export default async function ProductPage({ params }: Props) {
             {p.salesCount > 100 && <p className="text-sm text-gray-700"><b>{Math.floor(p.salesCount / 100) * 100}+ bought</b> in past month</p>}
             <hr />
             <div className="lg:hidden">
-              <BuyBox p={{ ...p, dealEndsAt: p.dealEndsAt?.toISOString() ?? null }} />
+              <BuyBox p={buy} />
               <hr className="mt-4" />
             </div>
             <div className="flex gap-4 overflow-x-auto py-2 text-center text-xs text-link">
-              {[["🔄", "7-day Returns"], ["🚚", "Free Delivery"], ["💵", "Pay on Delivery"], ["🛡️", "Secure transaction"], ["🏷️", "Top Brand"]].map(([i, t]) => (
+              {[["🔄", "7-day Returns"], ["🚚", "Free Delivery"], ["💵", "Pay on Delivery"], ["🛡️", specMap.Warranty ? "Warranty" : "Secure transaction"], ["🔧", specMap.Installation ? "Free Installation" : "Top Brand"]].map(([i, t]) => (
                 <div key={t} className="flex w-16 shrink-0 flex-col items-center gap-1"><span className="text-2xl" aria-hidden>{i}</span>{t}</div>
               ))}
             </div>
@@ -121,7 +145,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
           <div className="hidden lg:block">
             <div className="sticky top-4">
-              <BuyBox p={{ ...p, dealEndsAt: p.dealEndsAt?.toISOString() ?? null }} />
+              <BuyBox p={buy} />
             </div>
           </div>
         </div>
